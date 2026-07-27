@@ -86,6 +86,23 @@ If someone hands you a pre-built `.app` (e.g., GitHub Release):
 The app's own **Help → Getting Started** menu walks through the same steps
 with copy buttons.
 
+## Releasing
+
+`tools/release.sh` builds a Release .app signed with a **Developer ID
+Application** certificate, notarizes both the app and the DMG, staples the
+tickets, and publishes `OditBridge-<version>.dmg` to GitHub releases. The
+version comes from `MARKETING_VERSION` in `project.yml`.
+
+One-time setup:
+
+1. Install a Developer ID Application certificate (with private key) in the
+   login keychain.
+2. Store notarization credentials:
+   `xcrun notarytool store-credentials odit-notary --apple-id <email> --team-id <TEAMID> --password <app-specific-password>`
+3. `gh auth login` with an account that can write this repo.
+
+Then just run `./tools/release.sh`.
+
 ## Bundle ID
 
 `com.robi.OditBridge`. Change in `project.yml` if you want a separate
