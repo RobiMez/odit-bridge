@@ -6,3 +6,4 @@ xcuserdata/
 *.xcworkspace/contents.xcworkspacedata
 .swiftpm/
 Configs/Local.xcconfig
+dist/
