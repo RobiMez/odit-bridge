@@ -69,6 +69,7 @@ xcodebuild \
   CODE_SIGN_IDENTITY="$IDENTITY" \
   DEVELOPMENT_TEAM="$TEAM_ID" \
   OTHER_CODE_SIGN_FLAGS="--timestamp" \
+  CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
   > /tmp/odit-release-build.log 2>&1 || {
     tail -40 /tmp/odit-release-build.log
     echo "[fail] build failed; full log at /tmp/odit-release-build.log"
