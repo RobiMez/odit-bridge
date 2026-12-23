@@ -14,6 +14,16 @@ final class MemorySecrets: Secrets, @unchecked Sendable {
     func write(_ name: String, _ value: String?) { kept[name] = value }
 }
 
+/// Preferences in memory. A suite of its own would leave a file in
+/// ~/Library/Preferences for every test, even after its domain is removed.
+final class MemoryDefaults: UserDefaults {
+    private var kept: [String: Any] = [:]
+    init() { super.init(suiteName: "BridgeCoreTests")! }
+    override func object(forKey name: String) -> Any? { kept[name] }
+    override func set(_ value: Any?, forKey name: String) { kept[name] = value }
+    override func removeObject(forKey name: String) { kept[name] = nil }
+}
+
 final class Waits: @unchecked Sendable {
     var seconds: [Double] = []
 }
@@ -28,8 +38,7 @@ final class TestMac {
     static let dawit = FakeOdit.Account(id: "user-dawit", name: "Dawit Example", email: "dawit@example.com")
 
     let folder: URL
-    let defaults: UserDefaults
-    let suite = "BridgeCoreTests.\(UUID().uuidString)"
+    let defaults: UserDefaults = MemoryDefaults()
     let secrets = MemorySecrets(), oldSecrets = MemorySecrets()
     let messages: FakeMessages
     let odit = FakeOdit()
@@ -37,7 +46,6 @@ final class TestMac {
 
     init() {
         folder = FileManager.default.temporaryDirectory.appending(path: "BridgeCoreTests/\(UUID().uuidString)")
-        defaults = UserDefaults(suiteName: suite)!
         messages = FakeMessages(folder: folder.appending(path: "Messages"))
         odit.accounts = [Self.sara.email: Self.sara, Self.dawit.email: Self.dawit]
         odit.googleAccount = Self.sara
@@ -45,7 +53,6 @@ final class TestMac {
 
     func remove() {
         messages.close()
-        defaults.removePersistentDomain(forName: suite)
         try? FileManager.default.removeItem(at: folder)
     }
 
