@@ -1,77 +1,65 @@
+import BridgeCore
 import SwiftUI
 
 @main
 struct OditBridgeApp: App {
-    @StateObject private var settings = Settings()
-    @StateObject private var state = AppState()
-    @StateObject private var reference = ReferenceData()
-    @State private var syncService: SyncService?
+    @State private var bridge = Setup.bridge()
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
-        WindowGroup("odit-bridge") {
-            ContentView()
-                .environmentObject(settings)
-                .environmentObject(state)
-                .environmentObject(reference)
-                .environment(\.syncService, syncService)
-                .task { await bootstrap() }
+        Window("OditBridge", id: "main") {
+            MainScreen(bridge: bridge, google: Setup.google)
+                .task {
+                    Setup.appearance()
+                    await bridge.start()
+                }
+                .onChange(of: phase) { _, now in
+                    // Back from Full Disk Access, or after new texts came in.
+                    if now == .active { Task { await bridge.look() } }
+                }
         }
-        .windowResizability(.contentMinSize)
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 980, height: 760)
         .commands {
-            CommandGroup(after: .appInfo) {
-                Button("Load now") {
-                    Task { await syncService?.loadStaged() }
-                }
-                .keyboardShortcut("l", modifiers: .command)
-
-                Button("Sync now") {
-                    Task { await syncService?.runSync() }
-                }
-                .keyboardShortcut("r", modifiers: .command)
-            }
-            CommandGroup(replacing: .help) {
-                Button("Getting Started") {
-                    NotificationCenter.default.post(
-                        name: .oditShowGettingStarted, object: nil
-                    )
-                }
-                .keyboardShortcut("?", modifiers: .command)
+            CommandGroup(after: .newItem) {
+                Button("Check for new texts") { Task { await bridge.look() } }
+                    .keyboardShortcut("l")
+                    .disabled(bridge.isBusy)
+                Button("Upload") { Task { await bridge.upload() } }
+                    .keyboardShortcut("r")
+                    .disabled(bridge.isBusy || !bridge.canUpload || bridge.waiting?.texts.isEmpty != false)
+                Divider()
+                Button("Export as CSV") { Export.csv(bridge) }
+                    .disabled(bridge.transactions.isEmpty)
             }
         }
     }
+}
 
-    @MainActor
-    private func bootstrap() async {
-        if syncService == nil {
-            syncService = SyncService(settings: settings, state: state, reference: reference)
-            state.log("odit-bridge started.")
-        }
-        // Auto-pull what we already have on the server so the user sees fresh
-        // data immediately. This is read-only — no SMS get uploaded without
-        // explicit Load + Sync.
-        guard let svc = syncService else { return }
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { await svc.fetchSynced() }
-            group.addTask { await svc.fetchProviders() }
-            group.addTask { await svc.fetchCategories() }
-            group.addTask { await svc.fetchSummary() }
-        }
+/// The real Mac behind the app: its Messages, Keychain and preferences.
+@MainActor
+enum Setup {
+    static let google = GoogleSignIn(clientId: info("OditGoogleClientID"), audience: info("OditGoogleAudience"))
+
+    static func bridge() -> Bridge {
+        #if DEBUG
+        if Demo.isOn { return Demo.bridge() }
+        #endif
+        let defaults = UserDefaults.standard
+        let secrets = Keychain(service: "com.robi.OditBridge")
+        let device = DeviceID(defaults: defaults, secrets: secrets, oldSecrets: Keychain(service: "com.ayautomate.OditBridge"),
+                              library: URL.libraryDirectory)
+        let address = ServerAddress.saved(in: defaults, otherwise: ServerAddress(info("OditServer"))!)
+        let account = Account(server: Server(address: address, transport: LiveTransport()), device: device,
+                              secrets: secrets, defaults: defaults)
+        return Bridge(account: account, chat: ChatDB(), defaults: defaults)
     }
-}
 
-extension Notification.Name {
-    /// Fired from the Help menu so any visible window can present the
-    /// Getting Started sheet.
-    static let oditShowGettingStarted = Notification.Name("oditShowGettingStarted")
-}
-
-private struct SyncServiceKey: EnvironmentKey {
-    static let defaultValue: SyncService? = nil
-}
-
-extension EnvironmentValues {
-    var syncService: SyncService? {
-        get { self[SyncServiceKey.self] }
-        set { self[SyncServiceKey.self] = newValue }
+    static func appearance() {
+        #if DEBUG
+        Demo.appearance()
+        #endif
     }
+
+    private static func info(_ key: String) -> String { Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "" }
 }

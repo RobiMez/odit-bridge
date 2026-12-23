@@ -6,8 +6,8 @@ on Macs that have iPhone SMS forwarding enabled, uploads them to your odit
 server, and shows the parsed transactions, daily charts, and an activity
 heatmap.
 
-OditBridge is essentially a thin client on top of the odit API — bring
-your own backend (or self-host one) to make it useful.
+It talks to the Odit server: the live one in a Release build, staging in a
+Debug build, or the address saved in its settings.
 
 ## Requirements
 
@@ -31,6 +31,20 @@ You need Xcode 15+ and [xcodegen](https://github.com/yonaskolb/XcodeGen)
 ```
 xcodegen generate
 open OditBridge.xcodeproj
+```
+
+The engine (reading Messages, choosing texts, uploading, sign-in, totals) is
+its own package without any views, `BridgeCore`, so its tests run on their own:
+
+```
+swift test --package-path BridgeCore --scratch-path build/core
+```
+
+To see the app without anyone's texts or a server, run it on invented ones.
+The states it can start in are listed in `OditBridge/Demo.swift`:
+
+```
+tools/run-demo.sh new light
 ```
 
 Press `⌘B` to build. By default the project signs **ad-hoc** (no developer
@@ -69,39 +83,32 @@ sidesteps the issue.
 
 ## Install (pre-built)
 
-If someone hands you a pre-built `.app` (e.g., GitHub Release):
-
-1. Drag `OditBridge.app` to `/Applications/`.
-2. **macOS will refuse to open it** because it's not notarized. In Finder:
-   right-click → Open → Open Anyway. *(Or, in Terminal:
-   `xattr -dr com.apple.quarantine /Applications/OditBridge.app`.)*
-3. Open the app once so macOS registers the bundle.
-4. System Settings → Privacy & Security → **Full Disk Access** → add
-   OditBridge.app and enable it.
-5. In the app: Settings → Server → set your API base URL.
-6. Copy your Device ID from Settings (or the link banner) and paste it into
-   the odit web app's **Devices → Link a Mac** dialog while signed in.
-7. Switch to the **Staged** tab → Load now → review → Sync now.
-
-The app's own **Help → Getting Started** menu walks through the same steps
-with copy buttons.
+1. Drag `OditBridge.app` to `/Applications/` and open it.
+2. System Settings → Privacy & Security → **Full Disk Access** → turn on
+   OditBridge, then open the app again.
+3. Sign in with the account you use on your phone. That links this Mac to it.
+4. Look over the new texts, then Upload. Nothing uploads before that.
 
 ## Releasing
 
-`tools/release.sh` builds a Release .app signed with a **Developer ID
-Application** certificate, notarizes both the app and the DMG, staples the
-tickets, and publishes `OditBridge-<version>.dmg` to GitHub releases. The
-version comes from `MARKETING_VERSION` in `project.yml`.
+`tools/notarize.sh` builds the Release app, signs it with the **Developer ID
+Application** certificate of Brica Studio LLC (NQMUAFCUN5), has Apple notarize
+it, and leaves the finished app in
+`dist/<version>/`. It publishes nothing. Apple gets it
+through the account Xcode is signed in to, so there is no password to store.
 
-One-time setup:
+`tools/release.sh` does that, then packs the app into a DMG, notarizes that too
+and publishes it as a GitHub release. The version comes from
+`MARKETING_VERSION` in `project.yml`. A DMG can't go through Xcode, so this one
+needs a login saved once, and `gh auth login` with an account that can write
+this repo:
 
-1. Install a Developer ID Application certificate (with private key) in the
-   login keychain.
-2. Store notarization credentials:
-   `xcrun notarytool store-credentials odit-notary --apple-id <email> --team-id <TEAMID> --password <app-specific-password>`
-3. `gh auth login` with an account that can write this repo.
+```
+xcrun notarytool store-credentials brica-notary --apple-id <email> --team-id NQMUAFCUN5
+```
 
-Then just run `./tools/release.sh`.
+Versions up to 0.2.0 were signed by Novarch LLC. macOS ties Full Disk Access to
+the signer, so everyone who updates from one of those has to turn it on again.
 
 ## Bundle ID
 

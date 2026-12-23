@@ -127,8 +127,9 @@ public struct Transaction: Codable, Identifiable, Hashable, Sendable {
         let mine = way == .outgoing ? side("SENDER") : side("RECEIVER")
         guard let mine, mine.notMine != true, let id = mine.fragment?.identifier ?? mine.wallet.map({ _ in mine.accountIdentifier })
         else { return nil }
-        let digits = id.filter(\.isNumber).suffix(4)
-        return digits.count >= 2 ? "···" + digits : nil
+        // The digits after the mask: "7*****910" ends in 910, not 7910.
+        let tail = id.reversed().prefix { $0.isNumber }.prefix(4).reversed()
+        return tail.count >= 2 ? "···" + String(tail) : nil
     }
 }
 

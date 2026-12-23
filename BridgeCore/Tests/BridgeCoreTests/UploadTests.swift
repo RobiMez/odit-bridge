@@ -130,6 +130,20 @@ final class UploadTests: MacTestCase {
         XCTAssertEqual(mac.ledger.place.rowId, 0)
     }
 
+    func testOffersAnUploadOnlyWhereItCanWork() async throws {
+        let new = mac.launch()
+        XCTAssertFalse(new.canUpload, "a new Mac, before anyone signs in")
+        try await new.signIn(google: google, window: FakeWindow())
+        XCTAssertTrue(new.canUpload)
+        await new.signOut()
+        XCTAssertFalse(new.canUpload)
+
+        let old = TestMac()
+        defer { old.remove() }
+        old.hadOldApp(upTo: 5)
+        XCTAssertTrue(old.launch().canUpload, "0.2.0's Mac, still signed out")
+    }
+
     func testAfterSigningOutNothingIsSent() async throws {
         addTexts(1)
         mac.hadOldApp()

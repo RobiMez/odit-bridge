@@ -73,6 +73,21 @@ final class ServerAddressTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testAnUpdateKeepsTheAddressSomeoneTypedAndNotTheOldDefault() async {
+        let mac = TestMac(), usual = ServerAddress("https://usual.test")!
+        defer { mac.remove() }
+        func saved() -> String { ServerAddress.saved(in: mac.defaults, otherwise: usual).text }
+        XCTAssertEqual(saved(), "https://usual.test")
+        for (typed, used) in [("http://localhost:3000", "https://usual.test"), ("https://own.test/", "https://own.test"),
+                              ("http://localhost:2480", "http://localhost:2480"), ("http://10.0.0.2:2480", "https://usual.test")] {
+            mac.defaults.set(typed, forKey: "odit.apiBaseURL")
+            XCTAssertEqual(saved(), used, typed)
+        }
+        mac.account().use(address: ServerAddress("https://next.test")!)
+        XCTAssertEqual(saved(), "https://next.test")
+    }
+
     func testTheLiveServerTrustsOnlyItsWebsite() {
         XCTAssertEqual(ServerAddress("https://s.odit.et")?.origin, "https://odit.et")
         XCTAssertEqual(ServerAddress("https://staging.odit.et")?.origin, "https://staging.odit.et")

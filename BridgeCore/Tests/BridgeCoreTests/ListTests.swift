@@ -177,6 +177,12 @@ final class MoneyTests: XCTestCase {
         let paid = transaction(["direction": "OUTGOING", "extractionParticipants": people])
         XCTAssertEqual(paid.otherName, "Dawit Example")
         XCTAssertEqual(paid.ownAccount, "···4821")
+        for (id, shown) in [("7*****910", "···910"), ("1000123454821", "···4821"), ("10001234****", nil), ("cash", nil)] {
+            let row = transaction(["direction": "OUTGOING", "extractionParticipants": [
+                ["role": "SENDER", "accountIdentifier": id, "fragment": ["identifier": id]],
+            ]])
+            XCTAssertEqual(row.ownAccount, shown, id)
+        }
         let got = transaction(["direction": "INCOMING", "extractionParticipants": people])
         XCTAssertEqual(got.otherName, "Sara Example")
         XCTAssertNil(got.ownAccount)

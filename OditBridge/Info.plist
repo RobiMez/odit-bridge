@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ATSApplicationFontsPath</key>
+	<string>.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
@@ -24,6 +26,12 @@
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>OditServer</key>
+	<string>$(ODIT_SERVER)</string>
+	<key>OditGoogleClientID</key>
+	<string>$(GOOGLE_CLIENT_ID)</string>
+	<key>OditGoogleAudience</key>
+	<string>$(GOOGLE_WEB_CLIENT_ID)</string>
 	<key>NSHumanReadableCopyright</key>
 	<string></string>
 </dict>

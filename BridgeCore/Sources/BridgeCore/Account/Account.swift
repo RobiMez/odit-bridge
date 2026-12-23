@@ -208,6 +208,7 @@ public final class Account {
     /// Another server knows nothing of this session, so it ends here.
     public func use(address: ServerAddress) {
         guard address != server.address else { return }
+        address.save(in: defaults)
         server = Server(address: address, transport: server.transport, pause: server.pause)
         defaults.removeObject(forKey: Self.linkedAccount)
         forget()

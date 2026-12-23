@@ -9,4 +9,15 @@ CODE_SIGN_IDENTITY = -
 DEVELOPMENT_TEAM =
 PROVISIONING_PROFILE_SPECIFIER =
 
+// The server a new install talks to. Debug builds stay off the live one. An
+// address someone has typed wins over both.
+ODIT_SERVER[config=Release] = https:/$()/s.odit.et
+ODIT_SERVER[config=Debug] = https:/$()/staging.odit.et
+
+// Google sign-in. The client is the iPhone app's until this app has its own;
+// the audience is the web client, whose tokens the server accepts. Both are
+// public: they are in every copy of the app.
+GOOGLE_CLIENT_ID = 563252204909-jlankur41elq0k5d5bsdofouua97tmbh.apps.googleusercontent.com
+GOOGLE_WEB_CLIENT_ID = 563252204909-3dtmd6o4rq1r06ecrm060r5gaq3lt3vk.apps.googleusercontent.com
+
 #include? "Local.xcconfig"

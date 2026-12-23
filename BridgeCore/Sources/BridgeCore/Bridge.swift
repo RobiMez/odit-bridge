@@ -104,6 +104,15 @@ public final class Bridge {
 
     public var lastUpload: Date? { ledger.lastUpload }
     public var isBusy: Bool { work != .idle }
+    /// False once someone has signed out, on another account's Mac, and on a
+    /// Mac that has never uploaded: nobody is known to own it until they sign in.
+    public var canUpload: Bool {
+        switch account.uploading {
+        case nil, .some(.none): false
+        case .session: true
+        case .device: ledger.lastUpload != nil || ledger.place.rowId > 0
+        }
+    }
 
     /// Opening the app: look at Messages, load the list, finish what a closed
     /// app left behind. None of it uploads a text.
@@ -128,9 +137,12 @@ public final class Bridge {
         let inbox = inbox, place = ledger.place, senders = senders
         do {
             let found = try await Task.detached { try inbox.look(after: place, senders: senders) }.value
+            let isNews = found != waiting
             waiting = found
             if problem == .noAccess || problem == .noMessages { problem = nil }
             if found.startedOver { note("Messages rebuilt its database, so every text is checked again", .warning) }
+            // The app looks every time it comes to the front.
+            guard isNews else { return }
             note("Found \(found.texts.count) new texts. Left alone: \(found.personal) from people, \(found.unreadable) unreadable")
         } catch {
             fail(error, "Couldn't read Messages")

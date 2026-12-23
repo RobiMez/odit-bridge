@@ -33,4 +33,20 @@ public struct ServerAddress: Equatable, Sendable {
     }
 
     public var text: String { url.absoluteString }
+
+    // MARK: The person's own choice
+
+    private static let key = "odit.apiBaseURL"
+    /// 0.2.0 wrote this into the preferences on its first launch, so finding
+    /// it there doesn't mean anyone chose it.
+    private static let old = "http://localhost:3000"
+
+    /// The address typed in Settings, or the app's own. An open http address
+    /// counts as none: macOS never let 0.2.0 use one.
+    public static func saved(in defaults: UserDefaults, otherwise usual: ServerAddress) -> ServerAddress {
+        guard let text = defaults.string(forKey: key), text != old else { return usual }
+        return ServerAddress(text) ?? usual
+    }
+
+    func save(in defaults: UserDefaults) { defaults.set(text, forKey: Self.key) }
 }
