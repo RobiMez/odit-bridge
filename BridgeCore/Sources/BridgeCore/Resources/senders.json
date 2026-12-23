@@ -1,0 +1,1086 @@
+{
+ "providers": [
+  {
+   "providerKey": "telebirr",
+   "name": "Telebirr",
+   "colors": {
+    "light": {
+     "fg": "#AED45E",
+     "bg": "#2F4A1A"
+    },
+    "dark": {
+     "fg": "#243A12",
+     "bg": "#9CC656"
+    }
+   },
+   "addresses": [
+    "127",
+    "Telebirr",
+    "telebirr",
+    "+251127",
+    "Unknown127"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/telebirr.svg"
+   }
+  },
+  {
+   "providerKey": "cbe",
+   "name": "CBE",
+   "colors": {
+    "light": {
+     "fg": "#E5A8E5",
+     "bg": "#722575"
+    },
+    "dark": {
+     "fg": "#2F0D2C",
+     "bg": "#D295D0"
+    }
+   },
+   "addresses": [
+    "CBE",
+    "889",
+    "cbe"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/cbe.png"
+   }
+  },
+  {
+   "providerKey": "boa",
+   "name": "BOA",
+   "colors": {
+    "light": {
+     "fg": "#F5B83A",
+     "bg": "#5E3F0D"
+    },
+    "dark": {
+     "fg": "#4A3008",
+     "bg": "#E0A933"
+    }
+   },
+   "addresses": [
+    "BOA",
+    "boa"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/boa.png"
+   }
+  },
+  {
+   "providerKey": "zemenbank",
+   "name": "Zemen Bank",
+   "colors": {
+    "light": {
+     "fg": "#F5787A",
+     "bg": "#B41E40"
+    },
+    "dark": {
+     "fg": "#5C0E22",
+     "bg": "#F2A0B5"
+    }
+   },
+   "addresses": [
+    "Zemen Bank ",
+    "Zemen Bank",
+    "ZemenBank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/zemenbank.svg"
+   }
+  },
+  {
+   "providerKey": "awashbank",
+   "name": "Awash Bank",
+   "colors": {
+    "light": {
+     "fg": "#F7923A",
+     "bg": "#693412"
+    },
+    "dark": {
+     "fg": "#4A2309",
+     "bg": "#E8862B"
+    }
+   },
+   "addresses": [
+    "Awash Bank",
+    "AwashBank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/awashbank.svg"
+   }
+  },
+  {
+   "providerKey": "dashenbank",
+   "name": "Dashen Bank",
+   "colors": {
+    "light": {
+     "fg": "#8FA0DD",
+     "bg": "#172169"
+    },
+    "dark": {
+     "fg": "#0A1340",
+     "bg": "#7B8DD0"
+    }
+   },
+   "addresses": [
+    "Dashen Bank",
+    "DashenBank",
+    "DB SuperApp",
+    "DBSuperApp"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/dashenbank.svg"
+   }
+  },
+  {
+   "providerKey": "mpesa",
+   "name": "M-PESA",
+   "colors": {
+    "light": {
+     "fg": "#5DDB8A",
+     "bg": "#0A4D24"
+    },
+    "dark": {
+     "fg": "#062F17",
+     "bg": "#52CC7E"
+    }
+   },
+   "addresses": [
+    "MPESA"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/mpesa.png"
+   }
+  },
+  {
+   "providerKey": "cbebirr",
+   "name": "CBE Birr",
+   "colors": {
+    "light": {
+     "fg": "#E5A8E5",
+     "bg": "#5C1C70"
+    },
+    "dark": {
+     "fg": "#250828",
+     "bg": "#D295D0"
+    }
+   },
+   "addresses": [
+    "CBE Birr",
+    "CBE-Birr",
+    "CBEBirr"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/cbebirr.png"
+   }
+  },
+  {
+   "providerKey": "enatbank",
+   "name": "Enat Bank",
+   "colors": {
+    "light": {
+     "fg": "#B6C6E6",
+     "bg": "#1B3A8C"
+    },
+    "dark": {
+     "fg": "#0A1F4E",
+     "bg": "#7B95D0"
+    }
+   },
+   "addresses": [
+    "ENAT BANK",
+    "ENATBANK"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/enatbank.png"
+   }
+  },
+  {
+   "providerKey": "amharabank",
+   "name": "Amhara Bank",
+   "colors": {
+    "light": {
+     "fg": "#8EB1E5",
+     "bg": "#0E4FA0"
+    },
+    "dark": {
+     "fg": "#082E5C",
+     "bg": "#6B91CC"
+    }
+   },
+   "addresses": [
+    "AMHARA BANK",
+    "AMHARABANK"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/amharabank.png"
+   }
+  },
+  {
+   "providerKey": "apollo",
+   "name": "Apollo",
+   "colors": {
+    "light": {
+     "fg": "#E8B89A",
+     "bg": "#5C2415"
+    },
+    "dark": {
+     "fg": "#2A0F08",
+     "bg": "#D49477"
+    }
+   },
+   "addresses": [
+    "apollo"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/apollo.png"
+   }
+  },
+  {
+   "providerKey": "nibbank",
+   "name": "Nib Bank",
+   "colors": {
+    "light": {
+     "fg": "#E0BC85",
+     "bg": "#5C3A1F"
+    },
+    "dark": {
+     "fg": "#2A1A0E",
+     "bg": "#C99857"
+    }
+   },
+   "addresses": [
+    "NIB"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/nibbank.png"
+   }
+  },
+  {
+   "providerKey": "berhanbank",
+   "name": "Berhan Bank",
+   "colors": {
+    "light": {
+     "fg": "#0F5F8A",
+     "bg": "#F4B800"
+    },
+    "dark": {
+     "fg": "#3D1F00",
+     "bg": "#E0A500"
+    }
+   },
+   "addresses": [
+    "Berhan Bank",
+    "BerhanBank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/berhanbank.png"
+   }
+  },
+  {
+   "providerKey": "hibretbank",
+   "name": "Hibret Bank",
+   "colors": {
+    "light": {
+     "fg": "#E8C8E8",
+     "bg": "#7A1F70"
+    },
+    "dark": {
+     "fg": "#2A0A30",
+     "bg": "#B45CB8"
+    }
+   },
+   "addresses": [
+    "HibretBank",
+    "United Bank",
+    "8818"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/hibretbank.png"
+   }
+  },
+  {
+   "providerKey": "ahadubank",
+   "name": "Ahadu Bank",
+   "colors": {
+    "light": {
+     "fg": "#F2BDC8",
+     "bg": "#8C0F2B"
+    },
+    "dark": {
+     "fg": "#3D050F",
+     "bg": "#D26F82"
+    }
+   },
+   "addresses": [
+    "Ahadu Bank",
+    "AhaduBank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/ahadubank.png"
+   }
+  },
+  {
+   "providerKey": "hijrabank",
+   "name": "Hijra Bank",
+   "colors": {
+    "light": {
+     "fg": "#E3EEFF",
+     "bg": "#0263E0"
+    },
+    "dark": {
+     "fg": "#021B3F",
+     "bg": "#4D9BFF"
+    }
+   },
+   "addresses": [
+    "HIJRA BANK",
+    "HIJRABANK"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/hijrabank.png"
+   }
+  },
+  {
+   "providerKey": "coopbank",
+   "name": "Coopbank",
+   "colors": {
+    "light": {
+     "fg": "#9BDDF7",
+     "bg": "#075A79"
+    },
+    "dark": {
+     "fg": "#02303F",
+     "bg": "#4CC4EE"
+    }
+   },
+   "addresses": [
+    "CBO"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/coopbank.svg"
+   }
+  },
+  {
+   "providerKey": "coopay",
+   "name": "COOPay Ebirr",
+   "colors": {
+    "light": {
+     "fg": "#A6E0F5",
+     "bg": "#0B4E66"
+    },
+    "dark": {
+     "fg": "#02222D",
+     "bg": "#5CC0E2"
+    }
+   },
+   "addresses": [
+    "COOPayEBIRR",
+    "COOPay_E-Bi",
+    "CooPay_Ebir",
+    "836"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/coopay.png"
+   }
+  },
+  {
+   "providerKey": "kaafi",
+   "name": "Kaafi Ebirr",
+   "colors": {
+    "light": {
+     "fg": "#A9C6E8",
+     "bg": "#0C3F75"
+    },
+    "dark": {
+     "fg": "#051E38",
+     "bg": "#5B92CC"
+    }
+   },
+   "addresses": [
+    "EBIRR",
+    "602"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/kaafi.png"
+   }
+  },
+  {
+   "providerKey": "oromiabank",
+   "name": "Oromia Bank",
+   "colors": {
+    "light": {
+     "fg": "#CBE68F",
+     "bg": "#3F5C12"
+    },
+    "dark": {
+     "fg": "#1B2806",
+     "bg": "#A8D157"
+    }
+   },
+   "addresses": [
+    "Oromia Bank",
+    "OromiaBank",
+    "OIB"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/oromiabank.png"
+   }
+  },
+  {
+   "providerKey": "abaybank",
+   "name": "Abay Bank",
+   "colors": {
+    "light": {
+     "fg": "#A3C8D9",
+     "bg": "#004461"
+    },
+    "dark": {
+     "fg": "#002432",
+     "bg": "#3E93B5"
+    }
+   },
+   "addresses": [
+    "ABAY BANK",
+    "ABAYBANK"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/abaybank.png"
+   }
+  },
+  {
+   "providerKey": "wegagenbank",
+   "name": "Wegagen Bank",
+   "colors": {
+    "light": {
+     "fg": "#3A1500",
+     "bg": "#FF6C0E"
+    },
+    "dark": {
+     "fg": "#3A1500",
+     "bg": "#FF9015"
+    }
+   },
+   "addresses": [
+    "WegagenBank",
+    "wegagenbank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/wegagenbank.svg"
+   }
+  },
+  {
+   "providerKey": "zamzambank",
+   "name": "ZamZam Bank",
+   "colors": {
+    "light": {
+     "fg": "#B5E4E2",
+     "bg": "#01787E"
+    },
+    "dark": {
+     "fg": "#00292B",
+     "bg": "#3AAFAF"
+    }
+   },
+   "addresses": [
+    "ZamZam Bank",
+    "ZamZamBank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/zamzambank.png"
+   }
+  },
+  {
+   "providerKey": "halalpay",
+   "name": "HalalPay",
+   "colors": {
+    "light": {
+     "fg": "#1B1400",
+     "bg": "#C69612"
+    },
+    "dark": {
+     "fg": "#1B1400",
+     "bg": "#E0B32E"
+    }
+   },
+   "addresses": [
+    "HalalPay"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/halalpay.png"
+   }
+  },
+  {
+   "providerKey": "tsehaybank",
+   "name": "Tsehay Bank",
+   "colors": {
+    "light": {
+     "fg": "#163D21",
+     "bg": "#FFC907"
+    },
+    "dark": {
+     "fg": "#163D21",
+     "bg": "#FFC907"
+    }
+   },
+   "addresses": [
+    "Tsehay Bank",
+    "TsehayBank",
+    "TSEHAY BANK"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/tsehaybank.png"
+   }
+  },
+  {
+   "providerKey": "bunnabank",
+   "name": "Bunna Bank",
+   "colors": {
+    "light": {
+     "fg": "#F2D9D6",
+     "bg": "#541819"
+    },
+    "dark": {
+     "fg": "#1F0708",
+     "bg": "#B65A55"
+    }
+   },
+   "addresses": [
+    "Bunna Bank",
+    "BunnaBank",
+    "bunna bank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/bunnabank.png"
+   }
+  },
+  {
+   "providerKey": "siinqeebank",
+   "name": "Siinqee Bank",
+   "colors": {
+    "light": {
+     "fg": "#315214",
+     "bg": "#6C9448"
+    },
+    "dark": {
+     "fg": "#2A4511",
+     "bg": "#6C9448"
+    }
+   },
+   "addresses": [
+    "SiinqeeBank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/siinqeebank.png"
+   }
+  },
+  {
+   "providerKey": "anbesabank",
+   "name": "Anbesa Bank",
+   "colors": {
+    "light": {
+     "fg": "#9C9D9E",
+     "bg": "#050708"
+    },
+    "dark": {
+     "fg": "#8D8F90",
+     "bg": "#2E2F30"
+    }
+   },
+   "addresses": [
+    "AnbesaBank",
+    "LIB"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/anbesabank.png"
+   }
+  },
+  {
+   "providerKey": "tsedeybank",
+   "name": "Tsedey Bank",
+   "colors": {
+    "light": {
+     "fg": "#4D3F05",
+     "bg": "#FFD10F"
+    },
+    "dark": {
+     "fg": "#382E03",
+     "bg": "#FFD10F"
+    }
+   },
+   "addresses": [
+    "Tsedey Bank",
+    "TSEDEY BANK"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/tsedeybank.png"
+   }
+  },
+  {
+   "providerKey": "globalbank",
+   "name": "Global Bank",
+   "colors": {
+    "light": {
+     "fg": "#9AEABF",
+     "bg": "#07522A"
+    },
+    "dark": {
+     "fg": "#0A5C30",
+     "bg": "#6CDAA0"
+    }
+   },
+   "addresses": [
+    "GBE",
+    "DGB"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/globalbank.png"
+   }
+  },
+  {
+   "providerKey": "gadaabank",
+   "name": "Gadaa Bank",
+   "colors": {
+    "light": {
+     "fg": "#EA9A9E",
+     "bg": "#D12029"
+    },
+    "dark": {
+     "fg": "#580E11",
+     "bg": "#DA6C72"
+    }
+   },
+   "addresses": [
+    "Gadaa Bank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/gadaabank.png"
+   }
+  },
+  {
+   "providerKey": "addisbank",
+   "name": "Addis Bank",
+   "colors": {
+    "light": {
+     "fg": "#053961",
+     "bg": "#007DDB"
+    },
+    "dark": {
+     "fg": "#043152",
+     "bg": "#007DDB"
+    }
+   },
+   "addresses": [
+    "Addis Bank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/addisbank.png"
+   }
+  },
+  {
+   "providerKey": "siketbank",
+   "name": "Siket Bank",
+   "colors": {
+    "light": {
+     "fg": "#333E11",
+     "bg": "#ABCF39"
+    },
+    "dark": {
+     "fg": "#262E0D",
+     "bg": "#ABCF39"
+    }
+   },
+   "addresses": [
+    "Siket Bank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/siketbank.png"
+   }
+  },
+  {
+   "providerKey": "gohbetochbank",
+   "name": "Goh Betoch Bank",
+   "colors": {
+    "light": {
+     "fg": "#A4A4DF",
+     "bg": "#343494"
+    },
+    "dark": {
+     "fg": "#17174F",
+     "bg": "#7777CF"
+    }
+   },
+   "addresses": [
+    "GOH BANK"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/gohbetochbank.png"
+   }
+  },
+  {
+   "providerKey": "rammisbank",
+   "name": "Rammis Bank",
+   "colors": {
+    "light": {
+     "fg": "#9BB9E8",
+     "bg": "#1D437F"
+    },
+    "dark": {
+     "fg": "#132C53",
+     "bg": "#6C97DA"
+    }
+   },
+   "addresses": [
+    "RAMMIS BANK"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/rammisbank.png"
+   }
+  },
+  {
+   "providerKey": "sidamabank",
+   "name": "Sidama Bank",
+   "colors": {
+    "light": {
+     "fg": "#145216",
+     "bg": "#27962A"
+    },
+    "dark": {
+     "fg": "#114513",
+     "bg": "#27962A"
+    }
+   },
+   "addresses": [
+    "Sidama Bank",
+    "Sidama"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/sidamabank.png"
+   }
+  },
+  {
+   "providerKey": "omobank",
+   "name": "Omo Bank",
+   "colors": {
+    "light": {
+     "fg": "#003448",
+     "bg": "#00AEEF"
+    },
+    "dark": {
+     "fg": "#043D52",
+     "bg": "#00AEEF"
+    }
+   },
+   "addresses": [
+    "Omo Bank"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/omobank.png"
+   }
+  },
+  {
+   "providerKey": "shabellebank",
+   "name": "Shabelle Bank",
+   "colors": {
+    "light": {
+     "fg": "#9AC7EA",
+     "bg": "#1E72B4"
+    },
+    "dark": {
+     "fg": "#0F3757",
+     "bg": "#6CAADA"
+    }
+   },
+   "addresses": [
+    "Shabelle Ba"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/shabellebank.png"
+   }
+  },
+  {
+   "providerKey": "kacha",
+   "name": "Kacha",
+   "colors": {
+    "light": {
+     "fg": "#FFD84A",
+     "bg": "#963B00"
+    },
+    "dark": {
+     "fg": "#3D1800",
+     "bg": "#FF9A3D"
+    }
+   },
+   "addresses": [
+    "677",
+    "914",
+    "Kacha"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/kacha.png"
+   }
+  },
+  {
+   "providerKey": "nibebirr",
+   "name": "NIB Ebirr",
+   "colors": {
+    "light": {
+     "fg": "#BDE8C8",
+     "bg": "#1E6B35"
+    },
+    "dark": {
+     "fg": "#06290F",
+     "bg": "#4FB86C"
+    }
+   },
+   "addresses": [
+    "9472"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/nibebirr.png"
+   }
+  },
+  {
+   "providerKey": "cbeconnect",
+   "name": "CBE Connect",
+   "colors": {
+    "light": {
+     "fg": "#F0C4EE",
+     "bg": "#7A1F78"
+    },
+    "dark": {
+     "fg": "#3A0A39",
+     "bg": "#D67FD3"
+    }
+   },
+   "addresses": [
+    "Connect"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/cbeconnect.png"
+   }
+  },
+  {
+   "providerKey": "visionfund",
+   "name": "VisionFund MFI",
+   "colors": {
+    "light": {
+     "fg": "#FFCDB8",
+     "bg": "#9C300B"
+    },
+    "dark": {
+     "fg": "#451402",
+     "bg": "#F2855C"
+    }
+   },
+   "addresses": [
+    "VisionFund"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/visionfund.png"
+   }
+  },
+  {
+   "providerKey": "yayawallet",
+   "name": "YaYa Wallet",
+   "colors": {
+    "light": {
+     "fg": "#D9CCF7",
+     "bg": "#56399A"
+    },
+    "dark": {
+     "fg": "#1F0F47",
+     "bg": "#A58BE0"
+    }
+   },
+   "addresses": [
+    "YaYa Wallet",
+    "YaYa"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/yayawallet.png"
+   }
+  },
+  {
+   "providerKey": "nisirmfi",
+   "name": "Nisir MFI",
+   "colors": {
+    "light": {
+     "fg": "#C3CBF5",
+     "bg": "#1F2F8C"
+    },
+    "dark": {
+     "fg": "#0A1140",
+     "bg": "#8391E3"
+    }
+   },
+   "addresses": [
+    "Nisir MFI"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/nisirmfi.png"
+   }
+  },
+  {
+   "providerKey": "yehulusacco",
+   "name": "Yehulu SACCOS",
+   "colors": {
+    "light": {
+     "fg": "#B5F0CB",
+     "bg": "#0B6B33"
+    },
+    "dark": {
+     "fg": "#04290F",
+     "bg": "#2FC46B"
+    }
+   },
+   "addresses": [
+    "YEHULUSACCO"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/yehulusacco.png"
+   }
+  },
+  {
+   "providerKey": "ethiotelecom",
+   "name": "Ethio telecom",
+   "colors": {
+    "light": {
+     "fg": "#CFE9A6",
+     "bg": "#3E6415"
+    },
+    "dark": {
+     "fg": "#1B2C07",
+     "bg": "#9BD151"
+    }
+   },
+   "addresses": [
+    "994",
+    "251994",
+    "+251994",
+    "+251251994",
+    "810"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/ethiotelecom.png"
+   }
+  },
+  {
+   "providerKey": "safaricom",
+   "name": "Safaricom",
+   "colors": {
+    "light": {
+     "fg": "#9FE3B6",
+     "bg": "#0E5A2B"
+    },
+    "dark": {
+     "fg": "#07331A",
+     "bg": "#5FCF88"
+    }
+   },
+   "addresses": [
+    "Safaricom",
+    "SAFARICOM",
+    "safaricom"
+   ],
+   "logo": {
+    "url": "https://odit.et/providers/safaricom.svg"
+   }
+  }
+ ],
+ "peripherals": [
+  {
+   "label": "Ethio telecom",
+   "addressMatchers": [
+    {
+     "value": "251994",
+     "mode": "exact"
+    },
+    {
+     "value": "+251994",
+     "mode": "exact"
+    },
+    {
+     "value": "+251251994",
+     "mode": "exact"
+    },
+    {
+     "value": "ethio bill",
+     "mode": "exact"
+    }
+   ]
+  },
+  {
+   "label": "beU Delivery",
+   "addressMatchers": [
+    {
+     "value": "beu",
+     "mode": "prefix"
+    }
+   ]
+  },
+  {
+   "label": "HuluBeje",
+   "addressMatchers": [
+    {
+     "value": "hulubeje",
+     "mode": "exact"
+    },
+    {
+     "value": "cnetpay",
+     "mode": "exact"
+    }
+   ]
+  },
+  {
+   "label": "RIDE",
+   "addressMatchers": [
+    {
+     "value": "ride",
+     "mode": "prefix"
+    },
+    {
+     "value": "8202",
+     "mode": "exact"
+    }
+   ]
+  },
+  {
+   "label": "Little",
+   "addressMatchers": [
+    {
+     "value": "little",
+     "mode": "exact"
+    }
+   ]
+  },
+  {
+   "label": "Feres",
+   "addressMatchers": [
+    {
+     "value": "feres",
+     "mode": "exact"
+    }
+   ]
+  },
+  {
+   "label": "Addis Bike",
+   "addressMatchers": [
+    {
+     "value": "addis bike",
+     "mode": "exact"
+    }
+   ]
+  },
+  {
+   "label": "Pazimo",
+   "addressMatchers": [
+    {
+     "value": "pazimo",
+     "mode": "exact"
+    }
+   ]
+  }
+ ]
+}
