@@ -12,7 +12,7 @@ import SwiftUI
 /// The states: new (texts waiting), done (after uploading them), signedout (a
 /// new Mac), update (0.2.0's Mac, not signed in yet), noaccess, loading,
 /// offline, uploading, reading, stopped (an upload that failed), empty, year
-/// (a year of transactions, for the charts).
+/// (a year of transactions, for the charts), gaps (a year with quiet stretches).
 @MainActor
 enum Demo {
     static var isOn: Bool { UserDefaults.standard.string(forKey: "demo") != nil }
@@ -54,7 +54,7 @@ enum Demo {
         odit.accounts = [me.email: me]
         odit.categories = categories
         odit.delay = 0.25
-        let rows = state == "empty" ? [] : state == "year" ? uploaded + year : uploaded
+        let rows = state == "empty" ? [] : state == "year" ? uploaded + year : state == "gaps" ? gaps : uploaded
         odit.summary = summary(rows)
         odit.transactions = rows.enumerated().map { $1.row(id: $0 + 1, rawId: "old-\($0)") }
         if state != "empty" {
@@ -132,6 +132,18 @@ enum Demo {
         return ["periods": ["day": total(0), "week": total(6), "month": total(24), "quarter": total(85), "year": total(360), "all": total(4000)]]
     }
 
+    /// Three busy times years apart, and nothing for the last two months.
+    private static var gaps: [Text] {
+        year.filter { text in
+            let day = Int(Date.now.timeIntervalSince(text.date) / 86_400)
+            return (60..<95).contains(day) || (190..<290).contains(day)
+        } + year.prefix(60).map { text in
+            var old = text
+            old.date = text.date.addingTimeInterval(-900 * 86_400)
+            return old
+        }
+    }
+
     /// Eleven months of an ordinary life, the same on every run.
     private static var year: [Text] {
         var seed: UInt64 = 7
@@ -159,7 +171,7 @@ enum Demo {
 
     private struct Text {
         let sender: String
-        let date: Date
+        var date: Date
         let type: String
         let out: Bool
         let amount: String

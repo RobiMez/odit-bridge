@@ -38,6 +38,49 @@ public struct Activity: Equatable, Sendable {
 
     public let weeks: [[Cell]]
 
+    /// The weeks as they're drawn: a long time with nothing in it is one
+    /// block, so it doesn't push the busy times off the screen.
+    public enum Stretch: Identifiable, Equatable, Sendable {
+        case busy([[Cell]])
+        case quiet(weeks: Int, from: Date, through: Date)
+
+        public var id: Date {
+            switch self {
+            case .busy(let weeks): weeks[0][0].day
+            case .quiet(_, let from, _): from
+            }
+        }
+    }
+
+    /// A month with nothing is a gap; less than that is an ordinary lull.
+    static let quietWeeks = 4
+
+    public var stretches: [Stretch] {
+        var found: [Stretch] = [], busy: [[Cell]] = [], quiet: [[Cell]] = []
+        func endQuiet() {
+            guard let first = quiet.first?.first, let last = quiet.last?.last else { return }
+            if quiet.count >= Self.quietWeeks {
+                if !busy.isEmpty { found.append(.busy(busy)) }
+                busy = []
+                found.append(.quiet(weeks: quiet.count, from: first.day, through: last.day))
+            } else {
+                busy += quiet
+            }
+            quiet = []
+        }
+        for week in weeks {
+            if week.allSatisfy({ $0.count == 0 }) {
+                quiet.append(week)
+            } else {
+                endQuiet()
+                busy.append(week)
+            }
+        }
+        endQuiet()
+        if !busy.isEmpty { found.append(.busy(busy)) }
+        return found
+    }
+
     public init(_ days: [Day], now: Date = .now, calendar: Calendar = .current) {
         guard let first = days.last?.start, let firstWeek = calendar.dateInterval(of: .weekOfYear, for: first)?.start else {
             weeks = []

@@ -10,6 +10,7 @@ struct SettingsScreen: View {
     @State private var newId = ""
     @State private var isChangingId = false
     @State private var idTrouble: String?
+    @State private var isChangingAddress = false
     @State private var address = ""
     @State private var addressTrouble: String?
     @State private var isStartingOver = false
@@ -48,7 +49,6 @@ struct SettingsScreen: View {
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(Theme.ink)
         .background(Theme.background)
-        .onAppear { address = bridge.account.server.address.text }
         .alert("Check every text again?", isPresented: $isStartingOver) {
             Button("Check again") { Task { await bridge.startOver() } }
             Button("Cancel", role: .cancel) {}
@@ -122,17 +122,33 @@ struct SettingsScreen: View {
     // MARK: Server
 
     private var server: some View {
-        let isNew = address.trimmingCharacters(in: .whitespaces) != bridge.account.server.address.text
+        let now = bridge.account.server.address.text
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+            if isChangingAddress {
                 TextField("Server address", text: $address).fieldBox().onSubmit(changeAddress)
-                if isNew { Button("Change", action: changeAddress).buttonStyle(OditButton()).disabled(bridge.isBusy) }
-            }
-            if let addressTrouble {
-                Text(addressTrouble).font(.small).foregroundStyle(Theme.inkSecondary)
-            } else if isNew, bridge.account.user != nil {
-                Text("Another server doesn't know this sign-in, so you'd sign in again.")
-                    .font(.small).foregroundStyle(Theme.inkSecondary)
+                if let words = addressTrouble
+                    ?? (bridge.account.user == nil ? nil : "Another server doesn't know this sign-in, so you'd sign in again.") {
+                    Text(words).font(.small).foregroundStyle(Theme.inkSecondary)
+                }
+                HStack(spacing: 8) {
+                    Button("Change", action: changeAddress).buttonStyle(OditButton())
+                        .disabled(address.trimmingCharacters(in: .whitespaces) == now || bridge.isBusy)
+                    Button("Cancel") {
+                        isChangingAddress = false
+                        addressTrouble = nil
+                    }
+                    .buttonStyle(OditButton(kind: .plain))
+                }
+            } else {
+                HStack(spacing: 8) {
+                    Text(now).font(.body).foregroundStyle(Theme.inkSecondary).textSelection(.enabled).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Button("Change") {
+                        address = now
+                        isChangingAddress = true
+                    }
+                    .buttonStyle(OditButton(kind: .tonal))
+                }
             }
         }
     }
@@ -144,7 +160,7 @@ struct SettingsScreen: View {
         }
         addressTrouble = nil
         bridge.use(address: new)
-        address = bridge.account.server.address.text
+        isChangingAddress = false
     }
 }
 

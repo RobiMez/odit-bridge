@@ -189,84 +189,147 @@ struct ChartsPage: View {
     }
 }
 
-/// A square a day, darker for more transactions, the latest on the right.
-/// A day opens in the list.
+/// A square a day, darker for more transactions, the latest on the right. A
+/// long time with none is one block that says how long. A day opens in the list.
 private struct ActivityMap: View {
     let activity: Activity
     let show: (Date) -> Void
-    @State private var under: Activity.Cell?
+    @State private var under: String?
     @State private var room: CGFloat = 0
 
     private static let side: CGFloat = 12
     private static let gap: CGFloat = 3
+    private static let quietWidth: CGFloat = 84
+    private static let height = side * 7 + gap * 6
 
     var body: some View {
+        let stretches = activity.stretches
         VStack(alignment: .leading, spacing: 12) {
-            ScrollView(.horizontal) {
-                VStack(alignment: .leading, spacing: 6) {
-                    months
-                    HStack(alignment: .top, spacing: Self.gap) {
-                        ForEach(activity.weeks.indices, id: \.self) { week in
-                            VStack(spacing: Self.gap) {
-                                ForEach(activity.weeks[week]) { square($0) }
+            HStack(alignment: .bottom, spacing: 8) {
+                weekdays
+                ScrollView(.horizontal) {
+                    HStack(alignment: .bottom, spacing: Self.gap) {
+                        ForEach(stretches) { stretch in
+                            switch stretch {
+                            case .busy(let weeks): busy(weeks)
+                            case .quiet(let weeks, let from, let through): quiet(weeks, from, through)
                             }
                         }
                     }
                 }
-                .padding(.bottom, 10)
+                .scrollIndicators(.never)
+                .defaultScrollAnchor(width(stretches) > room ? .trailing : .leading)
+                // The anchor is read once, so a new width starts the map again.
+                .id(room)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
             }
-            .defaultScrollAnchor(CGFloat(activity.weeks.count) * (Self.side + Self.gap) > room ? .trailing : .leading)
-            // The anchor is read once, so a new width starts the map again.
-            .id(room)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
-            Text(caption).font(.small).foregroundStyle(Theme.inkSecondary).monospacedDigit()
+            HStack(spacing: 8) {
+                Text(under ?? " ").foregroundStyle(Theme.inkSecondary).monospacedDigit()
+                Spacer(minLength: 16)
+                HStack(spacing: Self.gap) {
+                    Text("Less").padding(.trailing, 4)
+                    ForEach(0..<5) { level in
+                        Theme.corner(3).fill(Self.color(level)).frame(width: Self.side, height: Self.side)
+                    }
+                    Text("More").padding(.leading, 4)
+                }
+                .foregroundStyle(Theme.inkTertiary)
+                .accessibilityHidden(true)
+            }
+            .font(.small)
         }
     }
 
-    private var caption: String {
-        let cell = under ?? activity.weeks.last?.last
-        guard let cell else { return " " }
-        return "\(Words.day(cell.day).1): \(Words.count(cell.count, "transaction", "transactions"))"
+    private func width(_ stretches: [Activity.Stretch]) -> CGFloat {
+        stretches.reduce(0) { sum, stretch in
+            if case .busy(let weeks) = stretch { sum + CGFloat(weeks.count) * (Self.side + Self.gap) } else { sum + Self.quietWidth + Self.gap }
+        }
     }
 
-    /// Each month's name over its first whole week.
-    private var months: some View {
-        ZStack(alignment: .topLeading) {
-            Color.clear.frame(width: CGFloat(activity.weeks.count) * (Self.side + Self.gap), height: 14)
-            ForEach(starts, id: \.0) { week, name in
-                Text(name).font(.small).foregroundStyle(Theme.inkTertiary).fixedSize()
-                    .offset(x: CGFloat(week) * (Self.side + Self.gap))
+    private static func color(_ level: Int) -> Color {
+        level == 0 ? Theme.card : Theme.primary.opacity([0, 0.28, 0.5, 0.75, 1][level])
+    }
+
+    /// Every other day's letter, which is what fits beside the squares.
+    private var weekdays: some View {
+        let calendar = Calendar.current
+        return VStack(spacing: Self.gap) {
+            ForEach(0..<7) { row in
+                let letter = calendar.veryShortStandaloneWeekdaySymbols[(calendar.firstWeekday - 1 + row) % 7]
+                Text(row % 2 == 1 ? letter : " ").font(.lexend(10)).foregroundStyle(Theme.inkTertiary)
+                    .frame(width: 10, height: Self.side)
             }
         }
         .accessibilityHidden(true)
     }
 
-    private var starts: [(Int, String)] {
-        var last = (month: -1, week: -10), found: [(Int, String)] = []
-        for (i, week) in activity.weeks.enumerated() {
+    // MARK: Busy
+
+    private func busy(_ weeks: [[Activity.Cell]]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ZStack(alignment: .topLeading) {
+                Color.clear.frame(width: CGFloat(weeks.count) * (Self.side + Self.gap) - Self.gap, height: 14)
+                ForEach(names(weeks), id: \.0) { week, name in
+                    Text(name).font(.small).foregroundStyle(Theme.inkTertiary).fixedSize()
+                        .offset(x: CGFloat(week) * (Self.side + Self.gap))
+                }
+            }
+            .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: Self.gap) {
+                ForEach(weeks.indices, id: \.self) { week in
+                    VStack(spacing: Self.gap) {
+                        ForEach(weeks[week]) { square($0) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Each month over its first whole week. The first one, and every January,
+    /// says the year too.
+    private func names(_ weeks: [[Activity.Cell]]) -> [(Int, String)] {
+        var last = (month: -1, free: 0), found: [(Int, String)] = []
+        for (i, week) in weeks.enumerated() {
             guard let day = week.first?.day else { continue }
             let month = Calendar.current.component(.month, from: day)
-            // Three weeks is as close as two names fit.
-            if month != last.month, i - last.week >= 3 {
-                found.append((i, month == 1 ? day.formatted(.dateTime.year()) : day.formatted(.dateTime.month(.abbreviated))))
-                last = (month, i)
-            }
+            guard month != last.month, i >= last.free else { continue }
+            let hasYear = found.isEmpty || month == 1
+            found.append((i, hasYear ? day.formatted(.dateTime.month(.abbreviated).year()) : day.formatted(.dateTime.month(.abbreviated))))
+            last = (month, i + (hasYear ? 5 : 3))
         }
         return found
     }
 
     private func square(_ cell: Activity.Cell) -> some View {
-        let shape = Theme.corner(3)
+        let words = "\(Words.day(cell.day).1): \(Words.count(cell.count, "transaction", "transactions"))"
         return Button { show(cell.day) } label: {
-            shape.fill(cell.level == 0 ? Theme.card : Theme.primary.opacity([0, 0.28, 0.5, 0.75, 1][cell.level]))
-                .frame(width: Self.side, height: Self.side)
+            Theme.corner(3).fill(Self.color(cell.level)).frame(width: Self.side, height: Self.side)
         }
         .buttonStyle(.plain)
         .disabled(cell.count == 0)
-        .onHover { isOver in
-            if isOver { under = cell } else if under == cell { under = nil }
-        }
-        .accessibilityLabel("\(Words.day(cell.day).1): \(Words.count(cell.count, "transaction", "transactions"))")
+        .onHover { hover($0, words) }
+        .accessibilityLabel(words)
         .accessibilityHidden(cell.count == 0)
+    }
+
+    private func hover(_ isOver: Bool, _ words: String) {
+        if isOver { under = words } else if under == words { under = nil }
+    }
+
+    // MARK: Quiet
+
+    private func quiet(_ weeks: Int, _ from: Date, _ through: Date) -> some View {
+        let style = Date.FormatStyle.dateTime.month(.abbreviated).year()
+        let words = "No transactions, \(from.formatted(style)) to \(through.formatted(style))"
+        return VStack(spacing: 2) {
+            Text(Words.length(weeks: weeks)).foregroundStyle(Theme.inkSecondary)
+            Text("Nothing").foregroundStyle(Theme.inkTertiary)
+        }
+        .font(.small)
+        .frame(width: Self.quietWidth, height: Self.height)
+        .background(Theme.card, in: Theme.corner(8))
+        .onHover { hover($0, words) }
+        .accessibilityElement()
+        .accessibilityLabel(words)
     }
 }

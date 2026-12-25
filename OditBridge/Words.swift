@@ -47,6 +47,14 @@ enum Words {
         }
     }
 
+    /// "6 weeks", "5 months" or "2 years", for a gap.
+    static func length(weeks: Int) -> String {
+        if weeks >= 104 { return "\(weeks / 52) years" }
+        // Up to two years in months, so a year and a half doesn't read as a year.
+        if weeks >= 9 { return "\(Int((Double(weeks) / 4.35).rounded())) months" }
+        return "\(weeks) weeks"
+    }
+
     static func count(_ n: Int, _ one: String, _ many: String) -> String { "\(n.formatted()) \(n == 1 ? one : many)" }
 
     static func time(_ date: Date) -> String { date.formatted(.dateTime.hour().minute()) }

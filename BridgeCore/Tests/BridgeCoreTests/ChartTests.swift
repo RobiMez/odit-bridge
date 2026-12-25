@@ -55,6 +55,28 @@ final class ChartTests: XCTestCase {
         XCTAssertEqual(Activity([]).weeks, [])
     }
 
+    func testALongTimeWithNothingIsOneBlock() throws {
+        func stretches(_ days: [String], now: String) throws -> [Activity.Stretch] {
+            let rows = try days.enumerated().map { try row($0 + 1, "\($1)T09:00:00", "1.00") }
+            return Activity(Day.group(rows, calendar: calendar), now: date("\(now)T12:00:00"), calendar: calendar).stretches
+        }
+        func shape(_ stretches: [Activity.Stretch]) -> [Int] {
+            stretches.map { if case .busy(let weeks) = $0 { weeks.count } else if case .quiet(let weeks, _, _) = $0 { -weeks } else { 0 } }
+        }
+        // Weeks begin on Sunday: September 6, then October 11 with four empty ones between.
+        let gap = try stretches(["2026-09-08", "2026-10-13"], now: "2026-10-14")
+        XCTAssertEqual(shape(gap), [1, -4, 1])
+        XCTAssertEqual(gap[1], .quiet(weeks: 4, from: date("2026-09-13T00:00:00"), through: date("2026-10-10T00:00:00")))
+        // Three empty weeks are drawn like any other.
+        XCTAssertEqual(shape(try stretches(["2026-09-08", "2026-10-06"], now: "2026-10-07")), [5])
+        // Nothing since: the gap runs up to today.
+        let since = try stretches(["2024-07-16"], now: "2026-12-26")
+        XCTAssertEqual(shape(since), [1, -127])
+        guard case .quiet(_, _, let through) = since[1] else { return XCTFail("no gap") }
+        XCTAssertEqual(through, date("2026-12-26T00:00:00"))
+        XCTAssertEqual(Activity([]).stretches, [])
+    }
+
     func testReadsTheServersPeriods() throws {
         let json = #"""
             {"periods":{"month":{"combined":{"totalIncoming":10.5,"totalOutgoing":4,"totalFees":0.5,"net":6,"totalTransactions":3,"currentBalance":null},
