@@ -1,70 +1,42 @@
 #!/bin/bash
-# Notarize OditBridge (tools/notarize.sh), pack it into a DMG and publish that
-# as a GitHub release on RobiMez/odit-bridge.
+# Notarize OditBridge (tools/notarize.sh), zip it and publish that as a GitHub
+# release on RobiMez/odit-bridge.
 #
-# One-time setup this script expects:
-#   1. What tools/notarize.sh needs: Brica Studio's Developer ID certificate in
-#      the login keychain, and Xcode signed in to that team.
-#   2. A notarytool login for Brica Studio, for the DMG:
-#        xcrun notarytool store-credentials brica-notary \
-#          --apple-id <apple-id-email> --team-id NQMUAFCUN5
-#      Override the profile name with NOTARY_PROFILE=... env var.
-#   3. gh CLI logged in to an account that can write RobiMez/odit-bridge
-#      (RobiMez itself). Override with GH_USER=... env var.
+#   tools/release.sh notes.md
 #
-# The app is notarized separately from the DMG so BOTH carry stapled tickets
-# — the app alone matters once it's dragged out of the mounted image.
+# Needs what tools/notarize.sh needs, and gh signed in to an account that can
+# write the repo (RobiMez itself, or GH_USER=...).
+#
+# A zip and not a DMG: the app inside carries Apple's ticket either way, and a
+# DMG would have to be notarized as well, with a login of its own.
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
+cd "$(dirname "$0")/.."
 
-IDENTITY="Developer ID Application: Brica Studio LLC (NQMUAFCUN5)"
-NOTARY_PROFILE="${NOTARY_PROFILE:-brica-notary}"
+NOTES="${1:?the release notes file}"
 GH_USER="${GH_USER:-RobiMez}"
-REPO="${REPO:-RobiMez/odit-bridge}"
-
-# --- Version ----------------------------------------------------------------
+REPO=RobiMez/odit-bridge
 VERSION="$(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)"
-if [ -z "$VERSION" ]; then
-  echo "[fail] Could not read MARKETING_VERSION from project.yml"
-  exit 1
+TAG="v${VERSION:?not in project.yml}"
+APP="dist/$VERSION/OditBridge.app"
+ZIP="dist/$VERSION/OditBridge-$VERSION.zip"
+
+[ -z "$(git status --porcelain)" ] || { echo "[fail] Commit first"; exit 1; }
+git fetch -q origin
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)" ] || { echo "[fail] Push to master first: the tag goes there"; exit 1; }
+
+# An app already notarized from this commit ships as it is.
+if [ "$(cat "dist/$VERSION/commit" 2>/dev/null)" != "$(git rev-parse HEAD)" ]; then
+  tools/notarize.sh
 fi
-TAG="v$VERSION"
-echo "[version] $VERSION (tag $TAG)"
+xcrun stapler validate -q "$APP"
+spctl --assess --type execute "$APP"
 
-if [ -n "$(git status --porcelain)" ]; then
-  echo "[fail] Working tree is dirty — commit or stash before releasing."
-  exit 1
-fi
+rm -f "$ZIP"
+# ditto keeps the signature whole; zip doesn't.
+ditto -c -k --keepParent "$APP" "$ZIP"
 
-tools/notarize.sh
-DIST="$ROOT/dist/$VERSION"
-APP="$DIST/OditBridge.app"
-
-# --- DMG --------------------------------------------------------------------
-echo "[dmg] packaging"
-STAGE="$DIST/dmg-stage"
-mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/OditBridge.app"
-ln -s /Applications "$STAGE/Applications"
-DMG="$DIST/OditBridge-$VERSION.dmg"
-hdiutil create -volname "OditBridge" -srcfolder "$STAGE" -ov -format UDZO "$DMG" > /dev/null
-codesign --sign "$IDENTITY" --timestamp "$DMG"
-
-echo "[notarize] dmg"
-xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
-xcrun stapler staple "$DMG"
-
-echo "[verify] gatekeeper"
-spctl --assess --type open --context context:primary-signature -v "$DMG"
-
-# --- GitHub release ---------------------------------------------------------
-echo "[release] $TAG -> $REPO"
-GH_TOKEN="$(gh auth token --user "$GH_USER")" gh release create "$TAG" "$DMG" \
-  --repo "$REPO" \
-  --title "OditBridge $TAG" \
-  --generate-notes
-
-echo "[done] $DMG shipped to https://github.com/$REPO/releases/tag/$TAG"
+GH_TOKEN="$(gh auth token --user "$GH_USER")" gh release create "$TAG" "$ZIP" \
+  --repo "$REPO" --title "OditBridge $VERSION" --notes-file "$NOTES"
+echo "[done] https://github.com/$REPO/releases/tag/$TAG"

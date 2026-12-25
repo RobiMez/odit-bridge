@@ -83,7 +83,7 @@ sidesteps the issue.
 
 ## Install (pre-built)
 
-1. Drag `OditBridge.app` to `/Applications/` and open it.
+1. Unzip it, drag `OditBridge.app` to `/Applications/` and open it.
 2. System Settings → Privacy & Security → **Full Disk Access** → turn on
    OditBridge, then open the app again.
 3. Sign in with the account you use on your phone. That links this Mac to it.
@@ -97,15 +97,10 @@ it, and leaves the finished app in
 `dist/<version>/`. It publishes nothing. Apple gets it
 through the account Xcode is signed in to, so there is no password to store.
 
-`tools/release.sh` does that, then packs the app into a DMG, notarizes that too
-and publishes it as a GitHub release. The version comes from
-`MARKETING_VERSION` in `project.yml`. A DMG can't go through Xcode, so this one
-needs a login saved once, and `gh auth login` with an account that can write
-this repo:
-
-```
-xcrun notarytool store-credentials brica-notary --apple-id <email> --team-id NQMUAFCUN5
-```
+`tools/release.sh notes.md` does that, zips the app and publishes it as a
+GitHub release. The version comes from `MARKETING_VERSION` in `project.yml`, and
+master has to be pushed first. It needs `gh auth login` with an account that can
+write this repo.
 
 Versions up to 0.2.0 were signed by Novarch LLC. macOS ties Full Disk Access to
 the signer, so everyone who updates from one of those has to turn it on again.
