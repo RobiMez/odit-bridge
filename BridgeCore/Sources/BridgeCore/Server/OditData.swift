@@ -54,10 +54,14 @@ struct OditData: Sendable {
             "PATCH", "api/v2/messages/\(deviceId)/\(id)", body: JSONSerialization.data(withJSONObject: body), as: credential)).data
     }
 
-    func markInternal(_ id: Int, _ isInternal: Bool) async throws {
+    /// The server files these under a category of their own, and takes them
+    /// back out of it, so the answer is the transaction as it is now.
+    func markInternal(_ id: Int, _ isInternal: Bool) async throws -> Transaction {
         _ = try await server.send(server.request(
             "POST", "api/v2/messages/\(deviceId)/\(id)/mark-internal",
             body: JSONSerialization.data(withJSONObject: ["isInternal": isInternal]), as: credential))
+        return try await server.json(Answer<Transaction>.self, server.request(
+            "GET", "api/v2/messages/\(deviceId)/\(id)", as: credential)).data
     }
 
     /// The senders Odit knows today. Public, so it needs no account.

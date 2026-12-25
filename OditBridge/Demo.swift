@@ -11,11 +11,17 @@ import SwiftUI
 ///
 /// The states: new (texts waiting), done (after uploading them), signedout (a
 /// new Mac), update (0.2.0's Mac, not signed in yet), noaccess, loading,
-/// offline, uploading, reading, stopped (an upload that failed), empty.
+/// offline, uploading, reading, stopped (an upload that failed), empty, year
+/// (a year of transactions, for the charts).
 @MainActor
 enum Demo {
     static var isOn: Bool { UserDefaults.standard.string(forKey: "demo") != nil }
     private static var state: String { UserDefaults.standard.string(forKey: "demo") ?? "" }
+
+    /// -page charts, -open YES and -window log|start|settings go straight to a screen.
+    static var page: MainScreen.Page? { UserDefaults.standard.string(forKey: "page").flatMap(MainScreen.Page.init) }
+    static var opensFirst: Bool { UserDefaults.standard.bool(forKey: "open") }
+    static var window: String? { isOn ? UserDefaults.standard.string(forKey: "window") : nil }
 
     static func appearance() {
         switch UserDefaults.standard.string(forKey: "look") {
@@ -48,7 +54,8 @@ enum Demo {
         odit.accounts = [me.email: me]
         odit.categories = categories
         odit.delay = 0.25
-        let rows = state == "empty" ? [] : uploaded
+        let rows = state == "empty" ? [] : state == "year" ? uploaded + year : uploaded
+        odit.summary = summary(rows)
         odit.transactions = rows.enumerated().map { $1.row(id: $0 + 1, rawId: "old-\($0)") }
         if state != "empty" {
             for text in waiting { messages.add(text.body, from: text.sender, at: text.date) }
@@ -106,6 +113,46 @@ enum Demo {
         try? Data("locked".utf8).write(to: file)
         chmod(file.path, 0)
         return ChatDB(path: file.path)
+    }
+
+    /// The server's totals, near enough for a look at the charts.
+    private static func summary(_ rows: [Text]) -> [String: Any] {
+        func total(_ days: Int) -> [String: Any] {
+            let start = at(days, 0, 0)
+            let counted = rows.filter { $0.date >= start && !$0.isUncounted && $0.currency == "ETB" }
+            func sum(_ rows: [Text], _ part: (Text) -> String?) -> Double {
+                rows.compactMap { part($0).flatMap { Double($0.replacingOccurrences(of: ",", with: "")) } }.reduce(0, +)
+            }
+            let came = sum(counted.filter { !$0.out && !$0.isInternal }, \.amount), went = sum(counted.filter { $0.out && !$0.isInternal }, \.amount)
+            let fees = sum(counted, \.fee)
+            return ["combined": ["totalIncoming": came, "totalOutgoing": went, "totalFees": fees, "net": came - went - fees,
+                                 "totalTransactions": counted.count] as [String: Any],
+                    "period": ["startDate": start.formatted(.iso8601), "endDate": at(-1, 0, 0).formatted(.iso8601)]]
+        }
+        return ["periods": ["day": total(0), "week": total(6), "month": total(24), "quarter": total(85), "year": total(360), "all": total(4000)]]
+    }
+
+    /// Eleven months of an ordinary life, the same on every run.
+    private static var year: [Text] {
+        var seed: UInt64 = 7
+        func roll(_ n: Int) -> Int {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Int(seed >> 33) % n
+        }
+        let shops = [("Corner Cafe", 1, 420), ("Sunrise Supermarket", 1, 1900), ("Night Owl Taxi", 2, 300), ("City Water", 4, 900),
+                     ("Green Fuel Station", 2, 2600), ("Dawit Bekele", 5, 2200), ("Yonas Haile", 0, 1200)]
+        return (6..<330).flatMap { day -> [Text] in
+            var rows = (0..<(day % 7 == 2 ? 0 : roll(5))).map { _ -> Text in
+                let (name, category, most) = shops[roll(shops.count)]
+                return Text(sender: roll(2) == 0 ? "CBE" : "127", date: at(day, 8 + roll(12), roll(60)), type: "Merchant payment", out: true,
+                            amount: "\(40 + roll(most)).00", other: name, category: category == 0 ? nil : category, fee: roll(3) == 0 ? "5.75" : nil)
+            }
+            if day % 30 == 3 {
+                rows.append(Text(sender: "CBE", date: at(day, 16, 0), type: "Salary", out: false, amount: "42,300.00",
+                                 other: "Blue Nile Trading", account: "1*******4821", category: 3))
+            }
+            return rows
+        }
     }
 
     // MARK: Invented texts

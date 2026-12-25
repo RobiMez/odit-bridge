@@ -259,9 +259,7 @@ public final class Bridge {
     }
 
     public func setInternal(_ isInternal: Bool, of id: Int) async throws {
-        try await said { try await data.markInternal(id, isInternal) }
-        guard let i = transactions.firstIndex(where: { $0.id == id }) else { return }
-        transactions[i].isInternalTransfer = isInternal
+        replace(try await said { try await data.markInternal(id, isInternal) })
     }
 
     private func said<T>(_ call: () async throws -> T) async throws -> T {

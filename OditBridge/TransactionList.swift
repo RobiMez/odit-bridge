@@ -5,6 +5,9 @@ import SwiftUI
 struct TransactionList: View {
     let bridge: Bridge
     let google: GoogleSignIn
+    /// One day alone, picked on the charts.
+    @Binding var only: Date?
+    @State private var opened: BridgeCore.Transaction?
 
     var body: some View {
         if bridge.account.user == nil {
@@ -28,10 +31,25 @@ struct TransactionList: View {
     private var days: some View {
         let categories = Dictionary(bridge.categories.map { ($0.id, $0) }) { first, _ in first }
         return LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
-            ForEach(bridge.days) { day in
+            if only != nil {
+                Button { only = nil } label: {
+                    HStack(spacing: 8) {
+                        Text("Show every day")
+                        Icon("x.plain", size: 12)
+                    }
+                }
+                .buttonStyle(OditButton(kind: .tonal))
+                .padding(.bottom, 12)
+            }
+            ForEach(only.map { day in bridge.days.filter { $0.start == day } } ?? bridge.days) { day in
                 Section {
                     ForEach(day.transactions) { row in
-                        TransactionRow(transaction: row, senders: bridge.senders, category: row.categoryId.flatMap { categories[$0] })
+                        Button { opened = row } label: {
+                            TransactionRow(transaction: row, senders: bridge.senders,
+                                           category: row.categoryId.flatMap { categories[$0] })
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                     Color.clear.frame(height: 20)
                 } header: {
@@ -39,6 +57,10 @@ struct TransactionList: View {
                 }
             }
         }
+        .sheet(item: $opened) { Details(bridge: bridge, transaction: $0) }
+        #if DEBUG
+        .onAppear { if Demo.opensFirst { opened = bridge.transactions.first } }
+        #endif
     }
 
     private func failed(_ problem: Problem) -> some View {
@@ -130,7 +152,7 @@ struct TransactionRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 if let category {
                     HStack(spacing: 6) {
-                        Theme.corner(3).fill(Color(hex: category.color) ?? Theme.inkTertiary).frame(width: 8, height: 8)
+                        CategoryDot(hex: category.color)
                         Text(category.name).font(.small)
                     }
                 } else if transaction.isInternal {

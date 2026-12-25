@@ -4,6 +4,8 @@ import SwiftUI
 @main
 struct OditBridgeApp: App {
     @State private var bridge = Setup.bridge()
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
@@ -11,6 +13,9 @@ struct OditBridgeApp: App {
             MainScreen(bridge: bridge, google: Setup.google)
                 .task {
                     Setup.appearance()
+                    #if DEBUG
+                    if let id = Demo.window { id == "settings" ? openSettings() : openWindow(id: id) }
+                    #endif
                     await bridge.start()
                 }
                 .onChange(of: phase) { _, now in
@@ -32,7 +37,21 @@ struct OditBridgeApp: App {
                 Button("Export as CSV") { Export.csv(bridge) }
                     .disabled(bridge.transactions.isEmpty)
             }
+            CommandGroup(replacing: .help) {
+                Button("Getting started") { openWindow(id: "start") }
+                Button("Log") { openWindow(id: "log") }
+            }
         }
+
+        Settings { SettingsScreen(bridge: bridge) }
+
+        Window("Log", id: "log") { LogScreen(bridge: bridge) }
+            .windowStyle(.hiddenTitleBar)
+            .defaultSize(width: 620, height: 460)
+
+        Window("Getting started", id: "start") { GettingStarted() }
+            .windowStyle(.hiddenTitleBar)
+            .windowResizability(.contentSize)
     }
 }
 

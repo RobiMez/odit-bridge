@@ -28,6 +28,25 @@ enum Words {
         }.joined(separator: ", ")
     }
 
+    /// "5.75", for a fee or a balance.
+    static func exact(_ value: Decimal) -> String { number(value, digits: 2) }
+
+    /// "12,340", and with a sign "+12,340".
+    static func birr(_ value: Decimal, sign: Bool = false) -> String {
+        (sign && value > 0 ? "+" : "") + number(value, digits: 0)
+    }
+
+    static func birr(_ value: Double, sign: Bool = false) -> String { birr(Decimal(value.rounded()), sign: sign) }
+
+    /// Under a bar of the chart: "3 PM", "Dec 24" or "Dec 2026".
+    static func bar(_ date: Date, _ unit: Calendar.Component) -> String {
+        switch unit {
+        case .hour: date.formatted(.dateTime.hour())
+        case .month: date.formatted(.dateTime.month(.abbreviated).year())
+        default: date.formatted(.dateTime.month(.abbreviated).day())
+        }
+    }
+
     static func count(_ n: Int, _ one: String, _ many: String) -> String { "\(n.formatted()) \(n == 1 ? one : many)" }
 
     static func time(_ date: Date) -> String { date.formatted(.dateTime.hour().minute()) }

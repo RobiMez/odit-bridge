@@ -70,8 +70,19 @@ final class ListTests: MacTestCase {
         try await bridge.setCategory(nil, of: 1)
         XCTAssertNil(bridge.transactions[0].categoryId)
         XCTAssertTrue(String(decoding: mac.odit.requests.last!.httpBody!, as: UTF8.self).contains("null"))
+    }
+
+    func testMarkingATransferShowsTheCategoryTheServerGivesIt() async throws {
+        mac.odit.transactions = [row(1, ["categoryId": 4])]
+        mac.odit.internalCategory = 9
+        let bridge = try await signedIn()
         try await bridge.setInternal(true, of: 1)
         XCTAssertTrue(bridge.transactions[0].isInternal)
+        XCTAssertEqual(bridge.transactions[0].categoryId, 9)
+        try await bridge.setInternal(false, of: 1)
+        XCTAssertFalse(bridge.transactions[0].isInternal)
+        XCTAssertNil(bridge.transactions[0].categoryId)
+        XCTAssertEqual(bridge.transactions[0].otherName, "Example Shop")
     }
 
     func testAFailedChangeSaysSoAndChangesNothing() async throws {

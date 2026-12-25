@@ -140,7 +140,7 @@ struct UploadCard: View {
         notice("lock", "OditBridge can't read Messages yet",
                "Turn on OditBridge under Full Disk Access, then open it again.") {
             Button("Open Full Disk Access") {
-                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
+                FullDiskAccess.open()
             }
             .buttonStyle(OditButton())
         }

@@ -31,12 +31,6 @@ targets:
     platform: macOS
     sources:
       - path: OditBridge
-        # 0.2.0's screens, out of the build until each one is made again on
-        # BridgeCore. Then its line here goes, and so does the old file.
-        excludes:
-          - Sheets.swift
-          - ProviderColors.swift
-          - Views
     dependencies:
       - package: BridgeCore
         product: BridgeCore

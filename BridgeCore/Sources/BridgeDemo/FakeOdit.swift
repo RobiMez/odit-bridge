@@ -37,6 +37,10 @@ public final class FakeOdit: Transport, @unchecked Sendable {
     /// Rows of GET /messages, as JSON.
     public var transactions: [[String: Any]] = []
     public var categories: [[String: Any]] = []
+    /// Where a move between someone's own accounts is filed.
+    public var internalCategory: Int?
+    /// What the charts get.
+    public var summary: [String: Any] = [:]
     /// Turns an uploaded text into a transaction when finalize runs.
     public var reader: ([String: String]) -> [String: Any]? = { _ in nil }
 
@@ -123,6 +127,12 @@ public final class FakeOdit: Transport, @unchecked Sendable {
         }
         switch (request.httpMethod!, parts.count) {
         case ("GET", 4): return list(request)
+        case ("GET", 5) where parts[2] == "messages":
+            guard let row = transactions.first(where: { $0["id"] as? Int == Int(parts[4]) }) else {
+                return json(request, 404, ["success": false, "error": "Message not found"])
+            }
+            return json(request, 200, ["success": true, "data": row])
+        case ("GET", 5) where parts[2] == "charts": return json(request, 200, ["success": true, "data": summary])
         case ("PATCH", 5), ("POST", 6): return change(request, Int(parts[4]), body)
         default: return json(request, 404, ["error": "Not found"])
         }
@@ -203,7 +213,10 @@ public final class FakeOdit: Transport, @unchecked Sendable {
         guard let i = transactions.firstIndex(where: { $0["id"] as? Int == id }) else {
             return json(request, 404, ["success": false, "error": "Message not found"])
         }
-        if let isInternal = body["isInternal"] { transactions[i]["isInternalTransfer"] = isInternal }
+        if let isInternal = body["isInternal"] as? Bool {
+            transactions[i]["isInternalTransfer"] = isInternal
+            transactions[i]["categoryId"] = isInternal ? internalCategory : nil
+        }
         for name in ["categoryId", "reason"] where body.keys.contains(name) { transactions[i][name] = body[name] }
         // The real answer to a change leaves the joined names out.
         return json(request, 200, ["success": true, "data": transactions[i].filter { $0.key != "extractionParticipants" }])

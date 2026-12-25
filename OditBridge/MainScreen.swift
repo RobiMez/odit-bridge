@@ -8,18 +8,41 @@ struct MainScreen: View {
     let bridge: Bridge
     let google: GoogleSignIn
     @State private var isSigningOut = false
+    @State private var page = MainScreen.firstPage
+    /// The one day the list shows, picked on the charts.
+    @State private var day: Date?
     /// The list's width without its scroll bar, so the header lines up with it.
     @State private var listWidth: CGFloat?
 
     static let width: CGFloat = 780
+
+    enum Page: String, CaseIterable { case transactions, charts }
+
+    private static var firstPage: Page {
+        #if DEBUG
+        if let page = Demo.page { return page }
+        #endif
+        return .transactions
+    }
+
+    /// The charts need an account and something to draw.
+    private var shown: Page { bridge.transactions.isEmpty ? .transactions : page }
 
     var body: some View {
         VStack(spacing: 0) {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    UploadCard(bridge: bridge)
-                    TransactionList(bridge: bridge, google: google)
+                    if shown == .charts {
+                        ChartsPage(bridge: bridge) { picked in
+                            day = picked
+                            page = .transactions
+                        }
+                        .padding(.top, 8)
+                    } else {
+                        if day == nil { UploadCard(bridge: bridge) }
+                        TransactionList(bridge: bridge, google: google, only: $day)
+                    }
                 }
                 .frame(maxWidth: Self.width, alignment: .leading)
                 .padding(.horizontal, 32)
@@ -32,18 +55,33 @@ struct MainScreen: View {
         .foregroundStyle(Theme.ink)
         .background(Theme.background)
         .frame(minWidth: 620, minHeight: 440)
-        .alert("Sign out?", isPresented: $isSigningOut) {
-            Button("Sign out", role: .destructive) { Task { await bridge.signOut() } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("New texts won't upload from this Mac until someone signs in again.")
+        .signOutAlert(bridge, isPresented: $isSigningOut)
+        .onChange(of: bridge.account.user?.id) {
+            page = .transactions
+            day = nil
         }
+    }
+
+    private func title(_ page: Page) -> some View {
+        let isOn = page == shown
+        return Button {
+            self.page = page
+            day = nil
+        } label: {
+            Text(page.rawValue.capitalizedFirst).font(.title).foregroundStyle(isOn ? Theme.ink : Theme.inkTertiary)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? [.isHeader, .isSelected] : .isHeader)
     }
 
     private var header: some View {
         HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Transactions").font(.title).accessibilityAddTraits(.isHeader)
+                HStack(spacing: 20) {
+                    title(.transactions)
+                    if !bridge.transactions.isEmpty { title(.charts) }
+                }
                 if let status { Text(status).font(.small).foregroundStyle(Theme.inkSecondary) }
             }
             Spacer(minLength: 16)
@@ -71,6 +109,7 @@ struct MainScreen: View {
     private func refresh() async {
         await bridge.look()
         await bridge.reload()
+        if bridge.summary != nil { await bridge.loadSummary() }
     }
 
     /// Whether everything is up there, when no card says so.
@@ -85,6 +124,7 @@ struct MainScreen: View {
         let name = [user.name, user.email].compactMap { $0 }.first { !$0.isEmpty } ?? "Account"
         return Menu {
             if let email = user.email { Text(email) }
+            SettingsLink { Text("Settings") }
             Button("Sign out") { isSigningOut = true }
         } label: {
             HStack(spacing: 8) {
