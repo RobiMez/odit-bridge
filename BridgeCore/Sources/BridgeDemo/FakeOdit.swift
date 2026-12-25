@@ -197,7 +197,9 @@ public final class FakeOdit: Transport, @unchecked Sendable {
     private func list(_ request: URLRequest) -> (Data, HTTPURLResponse) {
         let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
         func number(_ name: String) -> Int { query.first { $0.name == name }?.value.flatMap(Int.init) ?? 0 }
-        let sorted = transactions.sorted { Double($0["rawDate"] as! String)! > Double($1["rawDate"] as! String)! }
+        let asked = query.contains { $0.name == "financial" && $0.value == "true" }
+            ? transactions.filter { !["", "0", "0.00"].contains($0["principalAmount"] as? String ?? "") } : transactions
+        let sorted = asked.sorted { Double($0["rawDate"] as! String)! > Double($1["rawDate"] as! String)! }
         let page = Array(sorted.dropFirst(number("skip")).prefix(number("limit")))
         defer {
             afterFirstPage?()

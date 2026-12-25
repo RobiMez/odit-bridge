@@ -31,6 +31,8 @@ final class LocalServerTests: MacTestCase {
         // A text of its own each run: the server knows the last run's.
         let reference = "FT26359" + String((0..<5).map { _ in "ABCDEFGHJKLMNPQRSTUVWXYZ".randomElement()! })
         mac.messages.add("Dear Hanna, You have transfered ETB 1,000.00 to Yonas Haile on 25/12/2026 at 10:15:00 from your account 1*****4821. Your account has been debited with a S.charge of ETB 5.00 and 15% VAT of ETB0.75, with a total of ETB1005.75. Your Current Balance is ETB 41,207.50. Thank you for Banking with CBE! \(reference)", from: "CBE")
+        // An advert, which the server keeps and the list leaves out.
+        mac.messages.add("Dear customer, enjoy our new offers this holiday! \(reference)", from: "CBE")
         mac.messages.add("Are we still on for lunch?", from: "+251911000000")
 
         let bridge = launch()
@@ -45,12 +47,13 @@ final class LocalServerTests: MacTestCase {
         XCTAssertEqual(bridge.account.user?.email, email)
         XCTAssertEqual(bridge.account.link, .linked)
         XCTAssertEqual(bridge.list, .loaded)
-        XCTAssertEqual(bridge.waiting?.texts.count, 1)
+        XCTAssertEqual(bridge.waiting?.texts.count, 2)
 
         await bridge.upload()
         XCTAssertNil(bridge.problem)
         XCTAssertEqual(bridge.waiting?.texts.count, 0)
         XCTAssertFalse(bridge.readingOwed)
+        XCTAssertFalse(bridge.transactions.contains { $0.rawBody?.contains("offers") == true })
         let row = try XCTUnwrap(bridge.transactions.first, bridge.log.map(\.text).joined(separator: "\n"))
         XCTAssertEqual(row.way, .outgoing)
         XCTAssertEqual(row.amount, 1000)

@@ -57,6 +57,12 @@ final class ListTests: MacTestCase {
         XCTAssertEqual(bridge.transactions.map(\.id), [3, 1])
     }
 
+    func testTextsThatMoveNoMoneyAreNotListed() async throws {
+        mac.odit.transactions = [row(1), row(2, ["principalAmount": "0.00"]), row(3, ["principalAmount": NSNull()])]
+        let bridge = try await signedIn()
+        XCTAssertEqual(bridge.transactions.map(\.id), [1])
+    }
+
     func testChangingACategoryLeavesTheReasonAndTheNames() async throws {
         mac.odit.transactions = [row(1, ["reason": "Lunch"])]
         let bridge = try await signedIn()

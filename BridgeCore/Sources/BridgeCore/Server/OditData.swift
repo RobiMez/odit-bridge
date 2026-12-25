@@ -19,14 +19,15 @@ struct OditData: Sendable {
 
     private struct Answer<T: Decodable>: Decodable { let data: T }
 
-    /// Every transaction, newest first.
+    /// Every transaction, newest first. `financial` leaves out the texts that
+    /// move no money, by the rule the phones' lists use: adverts, codes, notices.
     func transactions(pageSize: Int = 1000) async throws -> [Transaction] {
         var all: [Transaction] = []
         var seen: Set<Int> = []
         var skip = 0
         while true {
             let page = try await server.json(Page.self, server.request("GET", "api/v2/messages/\(deviceId)", query: [
-                "limit": String(pageSize), "skip": String(skip), "sortBy": "rawDate", "sortOrder": "desc",
+                "limit": String(pageSize), "skip": String(skip), "sortBy": "rawDate", "sortOrder": "desc", "financial": "true",
             ], as: credential))
             // A text that arrives between two pages pushes the rest down by one.
             all += page.data.compactMap(\.transaction).filter { seen.insert($0.id).inserted }
